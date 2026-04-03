@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AbyMJob — Cron Job Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="auth-screen">
+  <!-- LOGIN -->
+  <div class="auth-card" id="card-login">
+    <div class="auth-page active">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">⚡</div>
+          <span class="auth-logo-text">Pulse<span>Job</span></span>
+        </div>
+        <div class="auth-title">Welcome back</div>
+        <div class="auth-sub">Sign in to your monitoring dashboard</div>
+      </div>
+      <div class="auth-body">
+        <div class="oauth-row">
+          <button class="btn-oauth" onclick="oauthLogin('Google')">🔵 Google</button>
+          <button class="btn-oauth" onclick="oauthLogin('GitHub')">⚫ GitHub</button>
+        </div>
+        <div class="divider">or continue with email</div>
+        <div class="f-row">
+          <label>Email address</label>
+          <input class="f-inp" id="l-email" type="email" placeholder="you@company.com" autocomplete="email"/>
+          <div class="f-err" id="l-email-err">Please enter a valid email</div>
+        </div>
+        <div class="f-row">
+          <label>Password</label>
+          <div class="f-inp-wrap">
+            <input class="f-inp" id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+            <button class="f-eye" onclick="togglePwd('l-pass',this)">👁</button>
+          </div>
+          <div class="f-err" id="l-pass-err">Invalid email or password</div>
+        </div>
+        <div class="f-row-inline">
+          <label class="f-check-label"><input class="f-check" type="checkbox" id="l-remember"/> Remember me</label>
+          <button class="f-forgot" onclick="showAuth('forgot')">Forgot password?</button>
+        </div>
+        <button class="btn-auth" id="btn-login" onclick="doLogin()">
+          <span class="btn-label">Sign In</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+      <div class="auth-footer">Don't have an account? <a onclick="showAuth('register')">Create one free →</a></div>
+    </div>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="auth-card" id="card-register" style="display:none">
+    <div class="auth-page active">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">⚡</div>
+          <span class="auth-logo-text">Pulse<span>Job</span></span>
+        </div>
+        <div class="auth-title">Create your account</div>
+        <div class="auth-sub">Start monitoring jobs in minutes — free forever</div>
+      </div>
+      <div class="auth-body">
+        <div class="oauth-row">
+          <button class="btn-oauth" onclick="oauthLogin('Google')">🔵 Google</button>
+          <button class="btn-oauth" onclick="oauthLogin('GitHub')">⚫ GitHub</button>
+        </div>
+        <div class="divider">or sign up with email</div>
+        <div class="fm-grid" style="margin-bottom:0">
+          <div class="f-row">
+            <label>First name</label>
+            <input class="f-inp" id="r-fname" type="text" placeholder="Arjun" autocomplete="given-name"/>
+            <div class="f-err" id="r-fname-err">Required</div>
+          </div>
+          <div class="f-row">
+            <label>Last name</label>
+            <input class="f-inp" id="r-lname" type="text" placeholder="Joshi" autocomplete="family-name"/>
+          </div>
+        </div>
+        <div class="f-row">
+          <label>Email address</label>
+          <input class="f-inp" id="r-email" type="email" placeholder="you@company.com" autocomplete="email"/>
+          <div class="f-err" id="r-email-err">Please enter a valid email</div>
+        </div>
+        <div class="f-row">
+          <label>Password</label>
+          <div class="f-inp-wrap">
+            <input class="f-inp" id="r-pass" type="password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)" autocomplete="new-password"/>
+            <button class="f-eye" onclick="togglePwd('r-pass',this)">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="s-fill"></div></div>
+          <div class="strength-label" id="s-label" style="color:var(--text3)"></div>
+          <div class="f-err" id="r-pass-err">Password must be at least 8 characters</div>
+        </div>
+        <div class="f-row">
+          <label>Confirm password</label>
+          <div class="f-inp-wrap">
+            <input class="f-inp" id="r-pass2" type="password" placeholder="Re-enter password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()"/>
+            <button class="f-eye" onclick="togglePwd('r-pass2',this)">👁</button>
+          </div>
+          <div class="f-err" id="r-pass2-err">Passwords do not match</div>
+        </div>
+        <div class="f-row" style="margin-bottom:18px">
+          <label class="f-check-label"><input class="f-check" type="checkbox" id="r-agree"/> I agree to the <a style="color:var(--accent);cursor:pointer">Terms</a> &amp; <a style="color:var(--accent);cursor:pointer">Privacy Policy</a></label>
+          <div class="f-err" id="r-agree-err" style="margin-top:5px">You must agree to continue</div>
+        </div>
+        <button class="btn-auth" id="btn-register" onclick="doRegister()">
+          <span class="btn-label">Create Account</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+      <div class="auth-footer">Already have an account? <a onclick="showAuth('login')">Sign in →</a></div>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD -->
+  <div class="auth-card" id="card-forgot" style="display:none">
+    <div class="auth-page active">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <div class="auth-logo-icon">⚡</div>
+          <span class="auth-logo-text">Pulse<span>Job</span></span>
+        </div>
+        <div class="auth-title">Reset your password</div>
+        <div class="auth-sub">Enter your email and we'll send you a reset link</div>
+      </div>
+      <div class="auth-body" id="forgot-body">
+        <div class="f-row">
+          <label>Email address</label>
+          <input class="f-inp" id="f-email" type="email" placeholder="you@company.com" onkeydown="if(event.key==='Enter')doForgot()"/>
+          <div class="f-err" id="f-email-err">Please enter a valid email</div>
+        </div>
+        <button class="btn-auth" id="btn-forgot" onclick="doForgot()">
+          <span class="btn-label">Send Reset Link</span>
+          <div class="spinner"></div>
+        </button>
+      </div>
+      <div class="auth-footer"><a onclick="showAuth('login')">← Back to sign in</a></div>
+    </div>
+  </div>
+
+  <!-- RESET SUCCESS -->
+  <div class="auth-card" id="card-reset-sent" style="display:none">
+    <div class="auth-page active">
+      <div class="auth-header">
+        <div class="auth-logo"><div class="auth-logo-icon">⚡</div><span class="auth-logo-text">Pulse<span>Job</span></span></div>
+      </div>
+      <div class="auth-body" style="text-align:center;padding:40px 32px">
+        <div class="success-icon">📧</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:8px">Check your inbox</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:28px">We've sent a password reset link to <strong id="reset-email-display" style="color:var(--accent)"></strong></div>
+        <button class="btn-auth" onclick="showAuth('login')"><span class="btn-label">← Back to Sign In</span><div class="spinner"></div></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER SUCCESS -->
+  <div class="auth-card" id="card-reg-success" style="display:none">
+    <div class="auth-page active">
+      <div class="auth-header">
+        <div class="auth-logo"><div class="auth-logo-icon">⚡</div><span class="auth-logo-text">Monitor<span>Job</span></span></div>
+      </div>
+      <div class="auth-body" style="text-align:center;padding:40px 32px">
+        <div class="success-icon">✅</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:8px">Account created!</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:28px">Welcome to MonitorJob, <strong id="reg-name-display" style="color:var(--accent)"></strong>! Your account is ready.</div>
+        <button class="btn-auth" onclick="enterApp()"><span class="btn-label">Go to Dashboard →</span><div class="spinner"></div></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP
+══════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">⚡</div>
+      <span class="sb-logo-text">Monitor<span>Job</span></span>
+    </div>
+    <div class="sb-section">
+      <div class="sb-lbl">Monitor</div>
+      <div class="nav active" onclick="showPage('dashboard',this)"><span class="ni">🏠</span><span>Dashboard</span></div>
+      <div class="nav" onclick="showPage('jobs',this)"><span class="ni">⚙️</span><span>Cron Jobs</span><span class="nbadge g" id="jobs-count">5</span></div>
+      <div class="nav" onclick="showPage('history',this)"><span class="ni">📋</span><span>Exec History</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-lbl">Alerts</div>
+      <div class="nav" onclick="showPage('notifications',this)"><span class="ni">🔔</span><span>Notifications</span><span class="nbadge" id="alert-badge">2</span></div>
+      <div class="nav" onclick="showPage('integrations',this)"><span class="ni">🔗</span><span>Integrations</span></div>
+    </div>
+    <div class="sb-section">
+      <div class="sb-lbl">Account</div>
+      <div class="nav" onclick="showPage('profile',this)"><span class="ni">👤</span><span>My Profile</span></div>
+      <div class="nav" onclick="showPage('settings',this)"><span class="ni">🛠️</span><span>Settings</span></div>
+    </div>
+    <div class="sb-footer">
+      <div class="user-row" onclick="toggleUserMenu(event)">
+        <div class="avatar" id="sb-avatar">AJ</div>
+        <div class="user-info">
+          <div class="user-name" id="sb-name">Arjun Joshi</div>
+          <div class="user-plan">Pro Plan</div>
+        </div>
+        <span style="color:var(--text3);font-size:12px">⋮</span>
+        <div class="user-menu" id="user-menu">
+          <div class="um-item" onclick="showPage('profile',document.querySelectorAll('.nav')[5])">👤 My Profile</div>
+          <div class="um-item" onclick="showPage('settings',document.querySelectorAll('.nav')[6])">⚙️ Settings</div>
+          <div class="um-item" onclick="copyApiKey()">🔑 Copy API Key</div>
+          <div class="um-div"></div>
+          <div class="um-item danger" onclick="doLogout()">🚪 Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-spacer"></div>
+      <div class="search-box"><span>🔍</span><input type="text" placeholder="Search jobs…" oninput="filterJobs(this.value)"/></div>
+      <button class="btn btn-ghost" onclick="triggerRunAll()">▶ Run All</button>
+      <button class="btn btn-primary" onclick="openJobModal()">+ New Job</button>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active content" id="page-dashboard">
+      <div class="hint-banner" id="hint-banner">
+        <span style="font-size:22px">💡</span>
+        <div style="flex:1;font-size:13px;line-height:1.6"><strong style="color:var(--accent)">Welcome to MonitorJob!</strong> Monitor all your scheduled tasks in one place. Create jobs, track executions, and get alerted instantly on failures.</div>
+        <button class="btn btn-ghost" style="flex-shrink:0;font-size:12px" onclick="document.getElementById('hint-banner').remove()">✕</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Jobs</div><div class="stat-value" id="st-total">5</div><div class="stat-sub">All monitors</div><div class="stat-icon">⚙️</div><div class="stat-trend trend-up">↑ 2 this week</div></div>
+        <div class="stat-card"><div class="stat-label">Executions Today</div><div class="stat-value" style="color:var(--accent2)" id="st-execs">142</div><div class="stat-sub">Since midnight UTC</div><div class="stat-icon">🚀</div><div class="stat-trend trend-up">↑ 18%</div></div>
+        <div class="stat-card"><div class="stat-label">Success Rate</div><div class="stat-value" style="color:var(--success)" id="st-rate">98.2%</div><div class="stat-sub">Last 7 days</div><div class="stat-icon">✅</div><div class="stat-trend trend-up">↑ 0.4%</div></div>
+        <div class="stat-card"><div class="stat-label">Failures</div><div class="stat-value" style="color:var(--error)" id="st-fail">3</div><div class="stat-sub">Needs attention</div><div class="stat-icon">⚠️</div><div class="stat-trend trend-dn">↑ 1 today</div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><div class="chart-title">Execution Timeline</div><div class="chart-sub">Success vs failures · last 14 days</div><canvas id="timelineChart" height="130"></canvas></div>
+        <div class="chart-card"><div class="chart-title">Job Health</div><div class="chart-sub">Status distribution</div><div style="display:flex;align-items:center;justify-content:center;padding-top:6px"><canvas id="donutChart" width="130" height="130"></canvas><div style="margin-left:18px;display:flex;flex-direction:column;gap:10px" id="donut-legend"></div></div></div>
+      </div>
+      <div class="sec-hdr"><div class="sec-title">Active Jobs</div><button class="btn btn-ghost" onclick="showPage('jobs',document.querySelectorAll('.nav')[1])">View All →</button></div>
+      <div class="tbl-wrap" id="dash-jobs-tbl"></div>
+      <div style="margin-top:26px"><div class="sec-hdr"><div class="sec-title">Recent Activity</div></div><div class="chart-card"><div class="log-list" id="activity-log"></div></div></div>
+    </div>
+
+    <!-- ── JOBS ── -->
+    <div class="page content" id="page-jobs">
+      <div class="sec-hdr" style="margin-bottom:20px">
+        <div><div class="sec-title" style="font-size:20px">Cron Jobs</div><div style="font-size:13px;color:var(--text2);margin-top:4px">Manage all scheduled tasks</div></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" onclick="exportJobs()">⬇ Export CSV</button>
+          <button class="btn btn-primary" onclick="openJobModal()">+ New Job</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="fpill active" onclick="filterStatus('all',this)">All Jobs</div>
+        <div class="fpill" onclick="filterStatus('ok',this)">🟢 Healthy</div>
+        <div class="fpill" onclick="filterStatus('fail',this)">🔴 Failed</div>
+        <div class="fpill" onclick="filterStatus('warn',this)">🟡 Warning</div>
+        <div class="fpill" onclick="filterStatus('paused',this)">⏸ Paused</div>
+      </div>
+      <div class="tbl-wrap" id="jobs-tbl"></div>
+    </div>
+
+    <!-- ── HISTORY ── -->
+    <div class="page content" id="page-history">
+      <div class="sec-hdr" style="margin-bottom:20px">
+        <div><div class="sec-title" style="font-size:20px">Execution History</div><div style="font-size:13px;color:var(--text2);margin-top:4px">Full log of all past runs</div></div>
+        <button class="btn btn-ghost" onclick="exportHistory()">⬇ Export CSV</button>
+      </div>
+      <div class="tbl-wrap" id="hist-tbl"></div>
+    </div>
+
+    <!-- ── NOTIFICATIONS ── -->
+    <div class="page content" id="page-notifications">
+      <div class="sec-hdr" style="margin-bottom:20px">
+        <div><div class="sec-title" style="font-size:20px">Notifications</div><div style="font-size:13px;color:var(--text2);margin-top:4px">Alert channels & recent alerts</div></div>
+        <button class="btn btn-primary" onclick="openNotifModal()">+ Add Channel</button>
+      </div>
+      <div id="notif-content"></div>
+    </div>
+
+    <!-- ── INTEGRATIONS ── -->
+    <div class="page content" id="page-integrations">
+      <div class="sec-hdr" style="margin-bottom:20px"><div class="sec-title" style="font-size:20px">Integrations</div></div>
+      <div id="int-content"></div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="page content" id="page-profile">
+      <div class="sec-title" style="font-size:20px;margin-bottom:20px">My Profile</div>
+      <div id="profile-content"></div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page content" id="page-settings">
+      <div class="sec-title" style="font-size:20px;margin-bottom:22px">Settings</div>
+      <div id="settings-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ MODALS ══════════════════════════ -->
+
+<!-- JOB MODAL -->
+<div class="modal-overlay" id="job-modal">
+  <div class="modal">
+    <div class="modal-hdr"><div class="modal-title" id="jm-title">Create New Job</div><button class="modal-close" onclick="closeModal('job-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="tabs">
+        <div class="tab active" id="tab-basic" onclick="switchTab('basic')">Basic</div>
+        <div class="tab" id="tab-adv" onclick="switchTab('adv')">Advanced</div>
+        <div class="tab" id="tab-alrt" onclick="switchTab('alrt')">Alerts</div>
+      </div>
+      <div id="form-basic">
+        <div class="fm-row"><label>Job Name *</label><input class="fm-inp" id="jf-name" type="text" placeholder="e.g. Daily Database Backup"/></div>
+        <div class="fm-row"><label>URL to Call *</label><div style="display:flex;gap:8px"><select class="fm-sel" id="jf-method" style="width:90px;flex-shrink:0"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>HEAD</option></select><input class="fm-inp" id="jf-url" type="url" placeholder="https://yourdomain.com/cron/task"/></div></div>
+        <div class="fm-row"><label>Schedule (Cron) *</label><input class="fm-inp" id="jf-cron" type="text" placeholder="*/5 * * * *"/><div class="fm-hint" id="cron-preview">💡 Every 5 minutes</div></div>
+        <div class="fm-row"><label>Timezone</label><select class="fm-sel" id="jf-tz"><option>UTC</option><option>Asia/Kolkata</option><option>America/New_York</option><option>Europe/London</option><option>Asia/Tokyo</option><option>America/Los_Angeles</option></select></div>
+        <div class="toggle-row"><div><div class="toggle-lbl">Enable Job</div><div class="toggle-desc">Start executing on schedule immediately</div></div><div class="toggle on" id="jf-enable" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div id="form-adv" style="display:none">
+        <div class="fm-grid">
+          <div class="fm-row"><label>Timeout (seconds)</label><input class="fm-inp" id="jf-timeout" type="number" value="30" min="1"/></div>
+          <div class="fm-row"><label>Max Retries</label><input class="fm-inp" id="jf-retries" type="number" value="0" min="0"/></div>
+        </div>
+        <div class="fm-row"><label>Request Headers (JSON)</label><textarea class="fm-ta" id="jf-headers" placeholder='{"Authorization":"Bearer token"}'></textarea></div>
+        <div class="fm-row"><label>Request Body (POST)</label><textarea class="fm-ta" id="jf-body" placeholder='{"key":"value"}'></textarea></div>
+        <div class="toggle-row"><div><div class="toggle-lbl">Save Response Body</div><div class="toggle-desc">Store response for history review</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div><div class="toggle-lbl">Follow Redirects</div><div class="toggle-desc">Auto-follow HTTP 3xx</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div id="form-alrt" style="display:none">
+        <div class="fm-row"><label>Success Status Codes</label><input class="fm-inp" id="jf-codes" value="200,201,202,204"/><div class="fm-hint">Comma-separated list</div></div>
+        <div class="toggle-row"><div><div class="toggle-lbl">Email on Failure</div><div class="toggle-desc">Send email when job fails</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div><div class="toggle-lbl">Email on Recovery</div><div class="toggle-desc">Send email when job recovers</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+        <div class="toggle-row"><div><div class="toggle-lbl">Webhook Alert</div><div class="toggle-desc">POST to webhook on status change</div></div><div class="toggle" id="jf-webhook-tog" onclick="this.classList.toggle('on');document.getElementById('webhook-row').style.display=this.classList.contains('on')?'block':'none'"></div></div>
+        <div class="fm-row" id="webhook-row" style="display:none"><label>Webhook URL</label><input class="fm-inp" id="jf-webhook" type="url" placeholder="https://hooks.slack.com/..."/></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('job-modal')">Cancel</button><button class="btn btn-primary" onclick="saveJob()">Save Job</button></div>
+  </div>
+</div>
+
+<!-- EXEC DETAIL MODAL -->
+<div class="modal-overlay" id="exec-modal">
+  <div class="modal" style="width:480px">
+    <div class="modal-hdr"><div class="modal-title">Execution Detail</div><button class="modal-close" onclick="closeModal('exec-modal')">✕</button></div>
+    <div class="modal-body" id="exec-modal-body"></div>
+  </div>
+</div>
+
+<!-- NOTIF MODAL -->
+<div class="modal-overlay" id="notif-modal">
+  <div class="modal" style="width:420px">
+    <div class="modal-hdr"><div class="modal-title">Add Notification Channel</div><button class="modal-close" onclick="closeModal('notif-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fm-row"><label>Channel Type</label><select class="fm-sel" id="nt-type" onchange="updateNotifForm()"><option value="email">📧 Email</option><option value="slack">💬 Slack Webhook</option><option value="discord">🎮 Discord Webhook</option><option value="telegram">✈️ Telegram</option><option value="webhook">🔗 Custom Webhook</option></select></div>
+      <div class="fm-row"><label>Name</label><input class="fm-inp" id="nt-name" type="text" placeholder="My Alert Channel"/></div>
+      <div id="nt-extra"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('notif-modal')">Cancel</button><button class="btn btn-primary" onclick="saveNotif()">Add Channel</button></div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="del-modal">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr"><div class="modal-title" style="color:var(--error)">⚠️ Delete Job</div><button class="modal-close" onclick="closeModal('del-modal')">✕</button></div>
+    <div class="modal-body">
+      <div style="font-size:14px;line-height:1.7;color:var(--text2)">Are you sure you want to delete <strong id="del-job-name" style="color:var(--text)"></strong>? This action cannot be undone and all execution history will be lost.</div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('del-modal')">Cancel</button><button class="btn btn-danger" onclick="confirmDelete()">Delete Job</button></div>
+  </div>
+</div>
+
+<!-- PROFILE EDIT MODAL -->
+<div class="modal-overlay" id="profile-modal">
+  <div class="modal" style="width:440px">
+    <div class="modal-hdr"><div class="modal-title">Edit Profile</div><button class="modal-close" onclick="closeModal('profile-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fm-grid">
+        <div class="fm-row"><label>First Name</label><input class="fm-inp" id="pm-fname" type="text"/></div>
+        <div class="fm-row"><label>Last Name</label><input class="fm-inp" id="pm-lname" type="text"/></div>
+      </div>
+      <div class="fm-row"><label>Email</label><input class="fm-inp" id="pm-email" type="email"/></div>
+      <div class="fm-row"><label>Company</label><input class="fm-inp" id="pm-company" type="text" placeholder="Your company (optional)"/></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('profile-modal')">Cancel</button><button class="btn btn-primary" onclick="saveProfile()">Save Changes</button></div>
+  </div>
+</div>
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal" style="width:420px">
+    <div class="modal-hdr"><div class="modal-title">Change Password</div><button class="modal-close" onclick="closeModal('pwd-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="fm-row"><label>Current Password</label><div class="f-inp-wrap"><input class="fm-inp" id="pwd-cur" type="password" placeholder="••••••••" style="padding-right:44px"/><button class="f-eye" onclick="togglePwd('pwd-cur',this)">👁</button></div></div>
+      <div class="fm-row"><label>New Password</label><div class="f-inp-wrap"><input class="fm-inp" id="pwd-new" type="password" placeholder="Min. 8 characters" style="padding-right:44px"/><button class="f-eye" onclick="togglePwd('pwd-new',this)">👁</button></div></div>
+      <div class="fm-row"><label>Confirm New Password</label><div class="f-inp-wrap"><input class="fm-inp" id="pwd-conf" type="password" placeholder="Re-enter" style="padding-right:44px"/><button class="f-eye" onclick="togglePwd('pwd-conf',this)">👁</button></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('pwd-modal')">Cancel</button><button class="btn btn-primary" onclick="savePassword()">Update Password</button></div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- ══════════════════════════ SCRIPTS ══════════════════════════ -->
+<script src="script.js"></script>
+</body>
+</html>
